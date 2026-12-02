@@ -1,4 +1,5 @@
 import { api } from "@api/index";
+import { NotulensiDashboardResponse, NotulensiDashboardSettings } from "@myTypes/notulensi_dashboard";
 import {
   CreateNotulensiPayload,
   CreateNotulensiLinkPayload,
@@ -27,8 +28,31 @@ import {
 const notulensiBasePath = (workspaceId: string) =>
   `/workspace/${workspaceId}/notulensi`;
 
+export const getNotulensiDashboard = async (
+  workspaceId: string,
+  filters: { from: string; to: string; divisionId?: string }
+): Promise<NotulensiDashboardResponse> => {
+  const response = await api.get(`${notulensiBasePath(workspaceId)}/dashboard`, {
+    params: { from: filters.from, to: filters.to, division_id: filters.divisionId || undefined },
+  });
+  return response.data;
+};
+
+export const getNotulensiDashboardSettings = async (workspaceId: string) => {
+  const response = await api.get(`${notulensiBasePath(workspaceId)}/dashboard/settings`);
+  return response.data as { settings: NotulensiDashboardSettings; canEdit: boolean };
+};
+
+export const updateNotulensiDashboardSettings = async (
+  workspaceId: string,
+  settings: Partial<NotulensiDashboardSettings>
+) => {
+  const response = await api.put(`${notulensiBasePath(workspaceId)}/dashboard/settings`, settings);
+  return response.data as { settings: NotulensiDashboardSettings };
+};
+
 const omitEmpty = (filters: NotulensiListFilters) => {
-  const params: Record<string, string | number | undefined> = {
+  const params: Record<string, string | number | boolean | undefined> = {
     search: filters.search?.trim() || undefined,
     status: filters.status?.length ? filters.status.join(",") : undefined,
     priority: filters.priority?.length ? filters.priority.join(",") : undefined,
@@ -40,6 +64,9 @@ const omitEmpty = (filters: NotulensiListFilters) => {
     creator_id: filters.creatorId || undefined,
     due_from: filters.dueFrom || undefined,
     due_to: filters.dueTo || undefined,
+    completed_from: filters.completedFrom || undefined,
+    completed_to: filters.completedTo || undefined,
+    exclude_personal_notes: filters.excludePersonalNotes || undefined,
     scope: Array.isArray(filters.scope) ? (filters.scope.length ? filters.scope.join(",") : undefined) : filters.scope || undefined,
     sort_by: filters.sortBy || undefined,
     sort_order: filters.sortOrder || undefined,

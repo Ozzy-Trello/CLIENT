@@ -223,6 +223,9 @@ export interface NotulensiListFilters {
   creatorId?: string;
   dueFrom?: string;
   dueTo?: string;
+  completedFrom?: string;
+  completedTo?: string;
+  excludePersonalNotes?: boolean;
   scope?: NotulensiScope | NotulensiScope[];
   sortBy?: NotulensiSortBy;
   sortOrder?: NotulensiSortOrder;

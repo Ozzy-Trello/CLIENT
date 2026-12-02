@@ -24,8 +24,8 @@
   padding: 20px;
 }
 
-/* HEADER component */
-header {
+/* Workspace top navigation only. Do not apply fixed positioning to page headers. */
+.base-layout > .ant-layout-header {
   position:fixed;
   width: 100%;
   height: 45px !important;

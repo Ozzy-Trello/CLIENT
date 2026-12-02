@@ -270,8 +270,9 @@ export default function NotulensiList({
             pageSize={data.pagination.limit}
             total={data.pagination.total}
             onChange={onPageChange}
-            simple
-            showSizeChanger={false}
+            showSizeChanger
+            pageSizeOptions={[10, 20, 50]}
+            showTotal={(total) => `${total} tasks`}
           />
         </div>
       </div>
