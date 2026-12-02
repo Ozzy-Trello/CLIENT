@@ -361,6 +361,7 @@ const CardDetails: React.FC = (props) => {
         "Deal Maker",
         "SPV Deal Maker",
         "SPV Outlet",
+        "SPV Finishing",
       ]));
   // Resi hanya relevan setelah kartu sampai di tahap menunggu nomor resi.
   const { lists: boardLists } = useLists(boardId as string);
