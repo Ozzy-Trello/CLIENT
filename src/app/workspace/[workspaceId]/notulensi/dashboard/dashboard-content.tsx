@@ -187,7 +187,7 @@ export default function NotulensiDashboardContent({ workspaceId }: { workspaceId
             <section className={styles.card}><h2 className={styles.sectionTitle}>Aktivitas saya</h2><p className={styles.sectionSubtitle}>Timeline aktivitas pribadi.</p><ActivityList events={data.personal.recentActivity ?? []} workspaceId={workspaceId} /></section>
           </>}
         </>}
-        <Modal title={taskModal?.title ?? "User tanpa aktivitas"} open={Boolean(taskModal) || inactiveUsersModal} onCancel={() => { setTaskModal(null); setInactiveUsersModal(false); }} footer={null} width={1100} destroyOnClose className={styles.taskModal}>
+        <Modal title={taskModal?.title ?? "User tanpa aktivitas"} open={Boolean(taskModal) || inactiveUsersModal} onCancel={() => { setTaskModal(null); setInactiveUsersModal(false); }} footer={null} width="calc(100vw - 48px)" style={{ top: 16 }} destroyOnClose className={styles.taskModal}>
           {taskModal && <>
             <div className="mb-3 flex flex-wrap justify-end gap-2">
               <Button icon={<RefreshCw size={15} />} onClick={() => taskListQuery.refetch()} loading={taskListQuery.isFetching}>Refresh</Button>

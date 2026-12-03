@@ -9,8 +9,8 @@
 
 .wrap {
   width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
 }
 
 .top {
@@ -371,6 +371,10 @@
   display: flex;
   max-height: calc(100dvh - 32px);
   flex-direction: column;
+}
+
+.taskModal {
+  max-width: none;
 }
 
 .taskModal :global(.ant-modal-body) {
