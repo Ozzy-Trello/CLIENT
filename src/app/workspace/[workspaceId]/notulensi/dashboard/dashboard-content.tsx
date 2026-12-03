@@ -24,7 +24,7 @@ const TaskTable = ({ tasks, workspaceId }: { tasks: NotulensiDashboardTask[]; wo
   const router = useRouter();
   if (!tasks.length) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Belum ada task pada periode ini" />;
   return <div className={styles.tableScroll}><table className={styles.table}><thead><tr><th>Task</th><th>Status</th><th>PIC</th>{tasks.some((task) => task.idleWorkingDays != null) && <th>Diam selama</th>}<th>Deadline</th></tr></thead><tbody>
-    {tasks.map((task) => <tr key={task.id}><td><button type="button" className={styles.taskLink} onClick={() => router.push(`/workspace/${workspaceId}/notulensi/${task.id}`)}>{task.code} · {task.title}</button></td><td><span className={`${styles.pill} ${task.status === "completed" ? styles.pillGood : task.status === "revision" ? styles.pillWarn : styles.pillIdle}`}>{taskStatusLabel(task.status)}</span></td><td>{task.pic_name || "—"}</td>{tasks.some((item) => item.idleWorkingDays != null) && <td>{task.idleWorkingDays == null ? "—" : `${task.idleWorkingDays} hari kerja`}</td>}<td>{task.due_date ? <span className={dayjs(task.due_date).isBefore(dayjs(), "day") && task.status !== "completed" ? styles.negative : ""}>{dayjs(task.due_date).isBefore(dayjs(), "day") && task.status !== "completed" ? `Lewat ${dayjs().startOf("day").diff(dayjs(task.due_date).startOf("day"), "day")} hari` : dayjs(task.due_date).format("DD MMM YYYY")}</span> : "—"}</td></tr>)}
+    {tasks.map((task) => <tr key={task.id}><td><button type="button" className={styles.taskLink} onClick={() => router.push(`/workspace/${workspaceId}/notulensi/${task.id}`)}>{task.code} · {task.title}</button></td><td><span className={`${styles.pill} ${task.status === "completed" ? styles.pillGood : task.status === "revision" ? styles.pillWarn : styles.pillIdle}`}>{taskStatusLabel(task.status)}</span></td><td>{task.picName || "—"}</td>{tasks.some((item) => item.idleWorkingDays != null) && <td>{task.idleWorkingDays == null ? "—" : `${task.idleWorkingDays} hari kerja`}</td>}<td>{task.dueDate ? <span className={dayjs(task.dueDate).isBefore(dayjs(), "day") && task.status !== "completed" ? styles.negative : ""}>{dayjs(task.dueDate).isBefore(dayjs(), "day") && task.status !== "completed" ? `Lewat ${dayjs().startOf("day").diff(dayjs(task.dueDate).startOf("day"), "day")} hari` : dayjs(task.dueDate).format("DD MMM YYYY")}</span> : "—"}</td></tr>)}
   </tbody></table></div>;
 };
 
@@ -241,9 +241,9 @@ function taskStatusLabel(status: string) {
 function ActivityList({ events, workspaceId }: { events: NotulensiDashboardData["recentActivity"]; workspaceId: string }) {
   const router = useRouter();
   if (!events.length) return <Empty description="Belum ada aktivitas pada periode ini" />;
-  return <div>{events.slice(0, 50).map((event, index) => <button key={`${event.notulensi_id}-${event.created_at}-${index}`} onClick={() => router.push(`/workspace/${workspaceId}/notulensi/${event.notulensi_id}`)} className={styles.timelineItem}>
-    <span className={styles.timelineTime}>{dayjs(event.created_at).format("HH:mm")}</span>
-    <span className={styles.timelineBody}><b>{event.actor_name ?? "Pengguna"}</b> · {event.event.replaceAll("_", " ")} · <b>{event.task_code}</b> {event.task_title}<span className={styles.personSub}> · {dayjs(event.created_at).format("DD MMM YYYY")}</span></span>
+  return <div>{events.slice(0, 50).map((event, index) => <button key={`${event.notulensiId}-${event.createdAt}-${index}`} onClick={() => router.push(`/workspace/${workspaceId}/notulensi/${event.notulensiId}`)} className={styles.timelineItem}>
+    <span className={styles.timelineTime}>{dayjs(event.createdAt).format("HH:mm")}</span>
+    <span className={styles.timelineBody}><b>{event.actorName ?? "Pengguna"}</b> · {event.event.replaceAll("_", " ")} · <b>{event.taskCode}</b> {event.taskTitle}<span className={styles.personSub}> · {dayjs(event.createdAt).format("DD MMM YYYY")}</span></span>
   </button>)}</div>;
 }
 

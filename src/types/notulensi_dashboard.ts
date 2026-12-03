@@ -9,15 +9,15 @@ export interface NotulensiDashboardSettings {
 }
 
 export interface NotulensiDashboardEvent {
-  notulensi_id: string;
-  actor_id: string;
-  actor_name: string | null;
-  created_at: string;
+  notulensiId: string;
+  actorId: string;
+  actorName: string | null;
+  createdAt: string;
   event: string;
-  from_status: string | null;
-  to_status: string | null;
-  task_code: string;
-  task_title: string;
+  fromStatus: string | null;
+  toStatus: string | null;
+  taskCode: string;
+  taskTitle: string;
 }
 
 export interface NotulensiDashboardTask {
@@ -26,10 +26,10 @@ export interface NotulensiDashboardTask {
   title: string;
   status: string;
   priority: string;
-  due_date: string | null;
+  dueDate: string | null;
   progress: number;
-  pic_name: string | null;
-  creator_name: string | null;
+  picName: string | null;
+  creatorName: string | null;
   idleWorkingDays?: number;
 }
 
