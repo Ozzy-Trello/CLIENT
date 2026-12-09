@@ -70,4 +70,11 @@
   .trello-editor-container .ql-editor {
     padding: 10px;
   }
+
+  /* iOS membesarkan halaman begitu fokus masuk ke input di bawah 16px. Setelah
+     ter-zoom, daftar mention yang position:fixed mendarat di luar bagian layar
+     yang terlihat, sehingga harus dicari dengan pinch out. */
+  .trello-editor-container .ql-container {
+    font-size: 16px;
+  }
 }
