@@ -101,6 +101,12 @@ export function useCommentGateDeferral() {
     if (!state.expiry || !userId || stateUserId !== userId) return;
     const update = () => setNow(Date.now());
     const timeout = window.setTimeout(() => {
+      // An older timer must not expire a deferral renewed by another instance/tab.
+      const stored = readCommentGateDeferralState(window.localStorage, userId);
+      if (stored.expiry > Date.now()) {
+        sync(stored, userId);
+        return;
+      }
       const nextState = { count: state.count, expiry: 0 };
       window.localStorage.setItem(
         getCommentGateDeferralStorageKey(userId),
@@ -119,9 +125,15 @@ export function useCommentGateDeferral() {
   }, [state.count, state.expiry, stateUserId, userId]);
 
   const defer = () => {
-    if (!userId || state.count >= COMMENT_GATE_MAX_DEFERRALS) return false;
+    if (!userId) return false;
+    const current = readCommentGateDeferralState(window.localStorage, userId);
+    if (current.expiry > Date.now()) {
+      sync(current, userId);
+      return true;
+    }
+    if (current.count >= COMMENT_GATE_MAX_DEFERRALS) return false;
     const nextState = {
-      count: state.count + 1,
+      count: current.count + 1,
       expiry: Date.now() + getCommentGateDeferralDurationMs(),
     };
     window.localStorage.setItem(

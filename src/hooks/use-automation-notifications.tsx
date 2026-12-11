@@ -83,6 +83,11 @@ export function useAutomationNotifications(socket: WebSocket | null) {
             cardName: resolveCardName(data, queryClient),
             actionType: data.metadata?.actionType,
             ruleId: data.metadata?.ruleId,
+            eventKey: JSON.stringify([
+              message.event, data.cardId, data.metadata?.ruleId,
+              data.metadata?.actionType, data.listId,
+              (data as any).toListId, data.boardId,
+            ]),
           });
         }
       } catch (error) {

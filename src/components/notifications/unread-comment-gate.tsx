@@ -87,7 +87,8 @@ export function UnreadCommentGate({ disabled = false }: { disabled?: boolean }) 
   }, [isDeferred, isDeferralReady]);
 
   useEffect(() => {
-    if (!isCountKnown || (commentGateEnabled && commentUnreadCount > 0)) return;
+    // Disabling the gate temporarily must not consume an existing deferral.
+    if (!isCountKnown || commentUnreadCount > 0) return;
     if (isActive) clearGrace();
     if (deferralCount > 0 || isDeferred) clearDeferral();
   }, [clearDeferral, clearGrace, commentGateEnabled, commentUnreadCount, deferralCount, isActive, isCountKnown, isDeferred]);

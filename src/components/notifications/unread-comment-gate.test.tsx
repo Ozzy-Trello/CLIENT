@@ -121,6 +121,23 @@ describe("UnreadCommentGate", () => {
     jest.useRealTimers();
   });
 
+  it("keeps the first deferral when gate eligibility temporarily changes", async () => {
+    state.notificationState.commentUnreadCount = 2;
+    state.notificationState.commentGateEnabled = true;
+    (getUnreadCount as jest.Mock).mockResolvedValue({
+      commentUnreadCount: 2, commentUnreadGroupCount: 1, commentGateEnabled: true,
+    });
+    const view = render(<UnreadCommentGate />);
+    await screen.findByRole("dialog");
+    fireEvent.click(screen.getByRole("button", { name: "Tunda 3 menit" }));
+    state.notificationState.commentGateEnabled = false;
+    view.rerender(<UnreadCommentGate />);
+    state.notificationState.commentGateEnabled = true;
+    view.rerender(<UnreadCommentGate />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(JSON.parse(window.localStorage.getItem("ozzy_comment_gate_deferral:user-1")!).count).toBe(1);
+  });
+
   it("allows two deferrals and requires Comment on the third appearance", async () => {
     jest.useFakeTimers();
     jest.setSystemTime(Date.parse("2026-08-31T10:00:00.000Z"));

@@ -5,18 +5,29 @@ export interface AutomationToastConfig {
   cardName?: string;
   actionType?: string;
   ruleId?: string;
+  eventKey?: string;
 }
+
+const recentToasts = new Map<string, number>();
+const DUPLICATE_WINDOW_MS = 2000;
 
 /**
  * Show a toast notification when automation triggers.
  */
 export function showAutomationToast(config: AutomationToastConfig) {
   const { cardId, cardName } = config;
+  const key = config.eventKey || JSON.stringify([cardId, config.ruleId, config.actionType]);
+  const now = Date.now();
+  for (const [entry, time] of recentToasts) {
+    if (now - time >= DUPLICATE_WINDOW_MS) recentToasts.delete(entry);
+  }
+  if (recentToasts.has(key)) return;
+  recentToasts.set(key, now);
 
   message.info({
     content: `Card "${cardName || "Untitled"}" updated by automation`,
     duration: 2,
-    key: `automation-${cardId ?? "unknown"}-${Date.now()}`,
+    key: `automation-${key}`,
   });
 }
 
