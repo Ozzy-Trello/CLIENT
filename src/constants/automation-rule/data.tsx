@@ -513,8 +513,17 @@ export const triggers: AutomationRuleTrigger[] = [
       },
       {
         type: TriggerType.WhenCardAttachmentChanges,
-        label: TriggerType.WhenCardAttachmentChanges.replaceAll("-", " "),
+        label: "when an attachment of kind <attachment_kind> <text_comparison> is <action> a card <filter> <by>",
         filters: null,
+        [EnumSelectionType.AttachmentKind]: {
+          options: [
+            { value: "any", label: "any" },
+            { value: "file", label: "file" },
+            { value: "link", label: "link" },
+            { value: "card", label: "card attachment" },
+          ],
+          value: { value: "any", label: "any" },
+        },
         [EnumSelectionType.TextComparison]: {
           options: [
             {
