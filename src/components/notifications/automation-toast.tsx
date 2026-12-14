@@ -18,7 +18,8 @@ export function showAutomationToast(config: AutomationToastConfig) {
   const { cardId, cardName } = config;
   const key = config.eventKey || JSON.stringify([cardId, config.ruleId, config.actionType]);
   const now = Date.now();
-  for (const [entry, time] of recentToasts) {
+  // Disalin dulu: target TypeScript repo ini tidak mengizinkan iterasi Map langsung.
+  for (const [entry, time] of Array.from(recentToasts)) {
     if (now - time >= DUPLICATE_WINDOW_MS) recentToasts.delete(entry);
   }
   if (recentToasts.has(key)) return;
