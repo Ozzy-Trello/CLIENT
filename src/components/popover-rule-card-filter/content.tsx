@@ -28,6 +28,7 @@ import {
   EnumOptionBySubject,
 } from "@myTypes/options";
 import { EnumCustomFieldType } from "@myTypes/custom-field";
+import { snapshotFilterItem } from "./snapshot-filter-item";
 
 interface PopoverRuleCardFilterContentProps {
   setTriggersData: React.Dispatch<
@@ -494,8 +495,8 @@ const PopoverRuleCardFilterContent: React.FC<
 
       let filters = items[selectedTriggerIndex].filters;
       if (!Array.isArray(filters)) filters = []; // init array
-  
-      filters.push(selectedItem);
+
+      filters.push(snapshotFilterItem(selectedItem));
       items[selectedTriggerIndex].filters = filters;
       
       console.log("✅ Filter added, new filters:", filters);
