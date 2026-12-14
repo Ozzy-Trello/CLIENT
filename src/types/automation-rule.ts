@@ -35,6 +35,7 @@ export enum EnumSelectionType {
   OptionalPosition = "optional_position",
   NumberComparison = "number_comparison",
   TextComparison = "text_comparison",
+  AttachmentKind = "attachment_kind",
   BySubject = "by",
   OptionalBySubject = "optional_by",
   Board = "board",

@@ -46,11 +46,13 @@ import {
   ActionType,
   EnumSelectionType,
   EnumInputType,
+  TriggerType,
 } from "@myTypes/automation-rule";
 import { EnumActions } from "@myTypes/event";
 import { useCustomFields } from "@hooks/custom_field";
 import { renderRulePatternHuman } from "@utils/rule-render";
 import { useRuleLookups } from "@hooks/useRuleLookups";
+import { resolveAttachmentKind } from "@utils/attachment-kind";
 
 const { Title, Text } = Typography;
 
@@ -177,6 +179,11 @@ export default function EditRulePage() {
       type: ruleData.type,
       ...actualCondition,
     };
+    if (ruleData.type === TriggerType.WhenCardAttachmentChanges && actualCondition?.[EnumSelectionType.AttachmentKind]) {
+      const value = actualCondition[EnumSelectionType.AttachmentKind];
+      const option = (triggers.flatMap((group) => group.items || []).find((item) => item.type === ruleData.type)?.[EnumSelectionType.AttachmentKind] as any)?.options?.find((item: any) => item.value === ((value as any)?.value || value));
+      (triggerItem as any)[EnumSelectionType.AttachmentKind] = { value: option || { value: value?.value || value, label: value?.label || value } };
+    }
 
     // Convert filters
     if (ruleData.filter && ruleData.filter.length > 0) {
@@ -265,6 +272,10 @@ export default function EditRulePage() {
         }
       }
     });
+    if (triggerItem.type === TriggerType.WhenCardAttachmentChanges) {
+      const kind = resolveAttachmentKind(triggerItem[EnumSelectionType.AttachmentKind]);
+      if (kind) triggerCondition[EnumSelectionType.AttachmentKind] = kind;
+    }
     triggerCondition["board"] = boardId;
     triggerCondition["filter"] = undefined;
 
@@ -652,6 +663,10 @@ export default function EditRulePage() {
           }
         }
       });
+      if (triggerItem.type === TriggerType.WhenCardAttachmentChanges) {
+        const kind = resolveAttachmentKind(triggerItem[EnumSelectionType.AttachmentKind]);
+        if (kind) triggerCondition[EnumSelectionType.AttachmentKind] = kind;
+      }
       triggerCondition["board"] = boardId;
       triggerCondition["filter"] = undefined;
 

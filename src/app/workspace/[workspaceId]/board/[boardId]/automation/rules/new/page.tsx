@@ -27,6 +27,7 @@ import {
 import { EnumActions } from "@myTypes/event";
 import { useCustomFields } from "@hooks/custom_field";
 import { EnumUserActionEvent } from "@myTypes/event";
+import { resolveAttachmentKind } from "@utils/attachment-kind";
 
 const StepsItem = [
   {
@@ -118,6 +119,10 @@ const NewRulePage: React.FC = () => {
         }
       }
     });
+    if (triggerItem.type === TriggerType.WhenCardAttachmentChanges) {
+      const kind = resolveAttachmentKind(triggerItem[EnumSelectionType.AttachmentKind]);
+      if (kind) triggerCondition[EnumSelectionType.AttachmentKind] = kind;
+    }
     triggerCondition["board"] = boardId;
     triggerCondition["filter"] = undefined;
 

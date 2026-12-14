@@ -15,6 +15,7 @@ export const renderType = (type: string, condition: any): string => {
     .replace(/<optional_position>/, condition?.optional_position?.label || condition?.optional_position || '')
     .replace(/<filter>/, '') // remove placeholder
     .replace(/<text_input>/, condition?.text_input?.value || condition?.text_input || '')
+    .replace(/<attachment_kind>/, condition?.attachment_kind?.value?.label || condition?.attachment_kind?.label || condition?.attachment_kind || 'any')
     .replace(/<channel>/, condition?.channel?.label || condition?.channel || '')
     .replace(/<user>/, condition?.user?.username || condition?.user || '')
     .replace(/<inclusion>/, condition?.inclusion?.value?.label || condition?.inclusion?.label || condition?.inclusion || '')
