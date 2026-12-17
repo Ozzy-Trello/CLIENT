@@ -513,7 +513,7 @@ export const triggers: AutomationRuleTrigger[] = [
       },
       {
         type: TriggerType.WhenCardAttachmentChanges,
-        label: "when an attachment of kind <attachment_kind> <text_comparison> is <action> a card <filter> <by>",
+        label: "when an attachment of kind <attachment_kind> <text_comparison> is <action> a card <filter> <optional_by>",
         filters: null,
         [EnumSelectionType.AttachmentKind]: {
           options: [
