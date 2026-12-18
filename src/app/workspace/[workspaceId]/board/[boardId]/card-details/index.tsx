@@ -156,6 +156,7 @@ const CardDetails: React.FC = (props) => {
     "List Purchase | Produksi",
     "Dateline",
     "Krah Manset | Produksi",
+    "Monitoring Katalog",
   ];
   const CAN_VIEW_BOARD = ["Delivery"];
   // Optional: if you know the exact board IDs, add them here for stronger matching
