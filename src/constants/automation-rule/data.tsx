@@ -2246,6 +2246,23 @@ export const actions: AutomationRuleAction[] = [
         },
       },
       {
+        type: ActionType.AddComment,
+        label: "add a comment <text_input>",
+        [EnumSelectionType.Action]: {
+          options: [{ value: EnumActions.AddComment, label: "add comment" }],
+          value: {
+            value: EnumActions.AddComment,
+            label: "add comment",
+          },
+        },
+        [EnumSelectionType.TextInput]: {
+          placeholder: "Comment",
+          value: "",
+          isRichText: true,
+          withMentions: true,
+        },
+      },
+      {
         type: ActionType.ResetBarcodePacking,
         label: "Reset QR Packing",
         [EnumSelectionType.Action]: {

@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import { Button } from "antd";
 import { Edit3 } from "lucide-react";
 import RichTextEditor from "@components/rich-text-editor";
+import { MentionUser } from "@components/rich-text-editor";
 import { useParams } from "next/navigation";
 
 interface RichTextInputProps {
@@ -9,6 +10,7 @@ interface RichTextInputProps {
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
+  mentionUsers?: MentionUser[];
 }
 
 const RichTextInput: React.FC<RichTextInputProps> = ({
@@ -16,6 +18,7 @@ const RichTextInput: React.FC<RichTextInputProps> = ({
   onChange,
   placeholder = "Enter description...",
   className = "",
+  mentionUsers,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [tempValue, setTempValue] = useState(value);
@@ -54,6 +57,7 @@ const RichTextInput: React.FC<RichTextInputProps> = ({
           placeholder={placeholder}
           workspaceId={workspaceId}
           boardId={boardId}
+          mentionUsers={mentionUsers}
           minHeight="120px"
           maxHeight="200px"
         />

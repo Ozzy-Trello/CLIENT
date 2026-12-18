@@ -203,6 +203,7 @@ export enum ActionType {
   MoveDateCustomField = `move-date-in-custom-field-<${EnumSelectionType.Fields}>-to-<date_value>`,
   RenameCard = `rename-the-card-to-<${EnumSelectionType.TextInput}>`,
   SetCardDescription = `set-the-card's-description-to-<${EnumSelectionType.TextInput}>`,
+  AddComment = `add-a-comment-<${EnumSelectionType.TextInput}>`,
   AddChecklistToCard = `<${EnumSelectionType.Action}>-an-empty-checklist-named-<${EnumSelectionType.TextInput}>-to-the-card`,
   ManageChecklistItem = `<${EnumSelectionType.Action}>-item-<${EnumSelectionType.TextInput}>-to-checklist-<${EnumSelectionType.ChecklistName}>`,
   SetChecklistItemDueDate = `set-the-item-due-<${EnumInputType.DateValue}>`,

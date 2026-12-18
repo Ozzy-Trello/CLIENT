@@ -35,6 +35,9 @@ import RichTextInput from "@components/rich-text-input";
 import ExpressionBuilder from "@components/expression-builder";
 import { renderRuleStateHuman } from "@utils/rule-render";
 import { useTelegramChannels } from "@hooks/automation-rule";
+import { useParams } from "next/navigation";
+import { useNotulensiMentionUsers } from "@hooks/notulensi";
+import { MentionUser } from "@components/rich-text-editor";
 
 // Helper function to extract placeholders from a pattern
 function extractPlaceholders(pattern: string): string[] {
@@ -621,7 +624,8 @@ const renderLabelWithSelects = (
   groupIndex: number,
   index: number,
   isModalOpen?: boolean,
-  setIsModalOpen?: (open: boolean) => void
+  setIsModalOpen?: (open: boolean) => void,
+  mentionUserList?: MentionUser[]
 ) => {
   // PATCH: For CalculateCustomField, render only the custom UI and return immediately
   if (item.type === ActionType.CalculateCustomField) {
@@ -875,6 +879,7 @@ const renderLabelWithSelects = (
               placeholder?: string;
               value: string;
               isRichText?: boolean;
+              withMentions?: boolean;
             };
 
             // Use RichTextInput for description fields
@@ -884,6 +889,7 @@ const renderLabelWithSelects = (
                   key={`action-rich-input-${indexPart}`}
                   value={data?.value || ""}
                   placeholder={data?.placeholder || "Enter description..."}
+                  mentionUsers={data?.withMentions ? mentionUserList || [] : undefined}
                   onChange={(value) => {
                     const updatedActions = [...props.actionsData];
                     if (updatedActions[groupIndex]?.items?.[index]) {
@@ -1937,6 +1943,11 @@ const DateExpressionSelector = ({
 };
 
 const SelectAction: React.FC<SelectActionProps> = (props) => {
+  const params = useParams();
+  const workspaceId = Array.isArray(params.workspaceId)
+    ? params.workspaceId[0]
+    : params.workspaceId || "";
+  const mentionUsers = useNotulensiMentionUsers(workspaceId);
   const {
     setSelectedRule,
     selectedRule,
@@ -2673,7 +2684,8 @@ const SelectAction: React.FC<SelectActionProps> = (props) => {
                       groupIndex,
                       index,
                       modalOpenIndex === index,
-                      (open: boolean) => setModalOpenIndex(open ? index : null)
+                      (open: boolean) => setModalOpenIndex(open ? index : null),
+                      mentionUsers.data?.data || []
                     )}
                   </div>
                   <div className="flex gap-3 ml-4">

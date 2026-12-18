@@ -148,6 +148,7 @@ export enum EnumActions {
   MoveDateCustomField = "cardfields.date.move",
   RenameCard = "rename.card",
   SetCardDescription = "set.card.description",
+  AddComment = "add.card.comment",
   AddChecklist = "add.checklist",
   AddChecklistItem = "add.checklist.item",
   RemoveChecklistItem = "remove.checklist.item",
