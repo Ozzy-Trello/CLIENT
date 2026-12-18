@@ -13,8 +13,7 @@ import {
 } from "../../hooks/useListNama";
 import { ListNama } from "../../api/card-list-nama";
 import { getAllSubcategories } from "../../api/category";
-
-const UKURAN_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "XXXXL", "XXXXXL", "Custom"];
+import { UKURAN_OPTIONS, escapeHtml, buildChecklistHtml } from "./print-checklist";
 
 interface ModalListNamaProps {
   open: boolean;
@@ -196,14 +195,6 @@ const ModalListNama: React.FC<ModalListNamaProps> = ({ open, onClose, card }) =>
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
 
-    const escapeHtml = (value: string | null | undefined) =>
-      String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-
     const rows = [];
     for (let i = 0; i < listNama.length; i += 3) {
       rows.push(listNama.slice(i, i + 3));
@@ -327,6 +318,19 @@ const ModalListNama: React.FC<ModalListNamaProps> = ({ open, onClose, card }) =>
     printWindow.document.close();
   }, [listNama, card]);
 
+  const handlePrintChecklist = useCallback(() => {
+    if (listNama.length === 0) {
+      message.warning("Tidak ada data untuk dicetak");
+      return;
+    }
+
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+
+    printWindow.document.write(buildChecklistHtml(listNama, card?.name));
+    printWindow.document.close();
+  }, [listNama, card]);
+
   const columns = [
     {
       title: "No",
@@ -441,6 +445,9 @@ const ModalListNama: React.FC<ModalListNamaProps> = ({ open, onClose, card }) =>
         <Space>
           <Button onClick={handlePrint} icon={<PrinterOutlined />} disabled={listNama.length === 0}>
             Print
+          </Button>
+          <Button onClick={handlePrintChecklist} icon={<PrinterOutlined />} disabled={listNama.length === 0}>
+            Print Checklist
           </Button>
           <Button onClick={() => fileInputRef.current?.click()} icon={<UploadOutlined />}>
             Import XLS
