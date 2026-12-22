@@ -77,6 +77,7 @@ import { ListSelection, SelectionRef } from "@components/selection";
 import { useCurrentAccount } from "@hooks/account";
 import { generateQRCodesPDF } from "@api/qr";
 import { cardDetails } from "@api/card";
+import type { AxiosProgressEvent } from "axios";
 
 import { useBoardDetails } from "@hooks/board";
 import { useLists } from "@hooks/list";
@@ -96,6 +97,7 @@ import { useBoardPermissionsContext } from "@providers/board-permissions-context
 import { selectUser } from "@store/app_slice";
 import { selectCurrentBoard } from "@store/workspace_slice";
 import { LookupCache } from "@utils/lookup-cache";
+import { formatUploadProgress } from "@utils/upload-progress";
 import { isValidUrl } from "@utils/url-parser";
 import { useParams, useSearchParams } from "next/navigation";
 import { useSelector } from "react-redux";
@@ -813,12 +815,31 @@ const CardDetails: React.FC = (props) => {
   };
 
   const handleFilesUpload = useCallback(
-    async (files: FileList | null) => {
+    async (files: FileList | null, toastKey?: string) => {
       if (!files || !selectedCard?.id) return;
+      const filesToUpload = Array.from(files);
+      const totalBytes = filesToUpload.reduce((sum, file) => sum + file.size, 0);
+      let completedBytes = 0;
       setIsUploadingDrop(true);
       try {
-        for (const file of Array.from(files)) {
-          const res = await uploadFile(file, { cardId: selectedCard.id });
+        for (const [index, file] of filesToUpload.entries()) {
+          const fileStartedAt = Date.now();
+          const res = await uploadFile(file, {
+            cardId: selectedCard.id,
+            onUploadProgress: (event: AxiosProgressEvent) => {
+              if (!toastKey) return;
+              const loadedForFile = Math.min(event.loaded, file.size);
+              const loaded = completedBytes + loadedForFile;
+              const elapsedSeconds = Math.max((Date.now() - fileStartedAt) / 1000, 0.1);
+              const speed = event.rate ?? event.loaded / elapsedSeconds;
+              message.loading({
+                key: toastKey,
+                content: `Uploading ${index + 1}/${filesToUpload.length} · ${formatUploadProgress(loaded, totalBytes, speed)}`,
+                duration: 0,
+              });
+            },
+          });
+          completedBytes += file.size;
           const uploaded = res?.data;
           if (uploaded?.id) {
             await new Promise<void>((resolve, reject) => {
@@ -855,13 +876,24 @@ const CardDetails: React.FC = (props) => {
       if (!selectedCard?.id) return;
       setQuickUploadLoading("camera");
       const toastKey = `quick-upload-camera`;
+      const startedAt = Date.now();
       message.loading({
         key: toastKey,
-        content: "Uploading attachment...",
+        content: `Uploading · ${formatUploadProgress(0, file.size, 0)}`,
         duration: 0,
       });
       try {
-        const res = await uploadFile(file, { cardId: selectedCard.id });
+        const res = await uploadFile(file, {
+          cardId: selectedCard.id,
+          onUploadProgress: (event: AxiosProgressEvent) => {
+            const elapsedSeconds = Math.max((Date.now() - startedAt) / 1000, 0.1);
+            message.loading({
+              key: toastKey,
+              content: `Uploading · ${formatUploadProgress(Math.min(event.loaded, file.size), file.size, event.rate ?? event.loaded / elapsedSeconds)}`,
+              duration: 0,
+            });
+          },
+        });
         const uploaded = res?.data;
         if (uploaded?.id) {
           await new Promise<void>((resolve, reject) => {
@@ -1154,7 +1186,7 @@ const CardDetails: React.FC = (props) => {
           key: "drag-upload",
           duration: 0,
         });
-        void handleFilesUpload(dt.files).finally(() => {
+        void handleFilesUpload(dt.files, "drag-upload").finally(() => {
           message.destroy("drag-upload");
         });
       }
@@ -1188,7 +1220,7 @@ const CardDetails: React.FC = (props) => {
           key: "paste-upload",
           duration: 0,
         });
-        void handleFilesUpload(clipboardData.files).finally(() => {
+        void handleFilesUpload(clipboardData.files, "paste-upload").finally(() => {
           message.destroy("paste-upload");
         });
         return;

@@ -1,10 +1,17 @@
 import { api } from "./index";
 import { ApiResponse } from "../types/type";
 import { FileUpload } from "@myTypes/file-upload";
+import type { AxiosProgressEvent } from "axios";
 
 export const uploadFile = async (
   fileOrFormData: File | FormData,
-  options?: { cardId?: string; name?: string; prefix?: string; type?: string },
+  options?: {
+    cardId?: string;
+    name?: string;
+    prefix?: string;
+    type?: string;
+    onUploadProgress?: (event: AxiosProgressEvent) => void;
+  },
 ): Promise<ApiResponse<FileUpload>> => {
   const formData =
     fileOrFormData instanceof FormData ? fileOrFormData : new FormData();
@@ -17,7 +24,9 @@ export const uploadFile = async (
     if (options?.type) formData.append("type", options.type);
   }
 
-  const { data } = await api.post("/file", formData);
+  const { data } = await api.post("/file", formData, {
+    onUploadProgress: options?.onUploadProgress,
+  });
   return data;
 };
 

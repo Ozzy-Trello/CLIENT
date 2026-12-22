@@ -18,6 +18,8 @@ import { message, Input } from "antd";
 import AttachedCard from "./attached-card";
 import AttachmentPreviewModal from "@components/attachment-preview-modal";
 import { buildFileProxyUrl, toDirectFileUrl } from "@utils/file-url";
+import { formatUploadProgress } from "@utils/upload-progress";
+import type { AxiosProgressEvent } from "axios";
 
 interface AttachmentsProps {
   card: Card;
@@ -224,10 +226,32 @@ const Attachments: React.FC<AttachmentsProps> = ({ card, setCard, currentUser })
     attachmentType: EnumCardAttachmentType = EnumCardAttachmentType.Attachment,
   ) => {
     if (!fileList || isUploading || !card.id) return;
+    const filesToUpload = Array.from(fileList);
+    const totalBytes = filesToUpload.reduce((sum, file) => sum + file.size, 0);
+    let completedBytes = 0;
+    const toastKey = "card-attachments-upload";
     setIsUploading(true);
+    message.loading({
+      key: toastKey,
+      content: `Uploading 0/${filesToUpload.length} · ${formatUploadProgress(0, totalBytes, 0)}`,
+      duration: 0,
+    });
     try {
-      for (const file of Array.from(fileList)) {
-        const res = await uploadFile(file, { cardId: card.id });
+      for (const [index, file] of filesToUpload.entries()) {
+        const fileStartedAt = Date.now();
+        const res = await uploadFile(file, {
+          cardId: card.id,
+          onUploadProgress: (event: AxiosProgressEvent) => {
+            const loaded = completedBytes + Math.min(event.loaded, file.size);
+            const elapsedSeconds = Math.max((Date.now() - fileStartedAt) / 1000, 0.1);
+            message.loading({
+              key: toastKey,
+              content: `Uploading ${index + 1}/${filesToUpload.length} · ${formatUploadProgress(loaded, totalBytes, event.rate ?? event.loaded / elapsedSeconds)}`,
+              duration: 0,
+            });
+          },
+        });
+        completedBytes += file.size;
         const uploaded = res?.data;
         if (uploaded?.id) {
           // Awaited: an unawaited mutate raced the refetch below and could
@@ -249,11 +273,11 @@ const Attachments: React.FC<AttachmentsProps> = ({ card, setCard, currentUser })
           });
         }
       }
-      message.success("File(s) uploaded");
+      message.success({ key: toastKey, content: "File(s) uploaded" });
       refetch?.();
     } catch (err: any) {
       console.error("Upload failed", err);
-      message.error(err?.message || "Upload failed");
+      message.error({ key: toastKey, content: err?.message || "Upload failed" });
     } finally {
       setIsUploading(false);
       if (inputRef.current) inputRef.current.value = "";
