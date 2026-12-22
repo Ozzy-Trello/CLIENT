@@ -4,6 +4,7 @@ import { FileUpload } from "@myTypes/file-upload";
 import type { AxiosProgressEvent } from "axios";
 
 export const MAX_FILE_UPLOAD_SIZE_BYTES = 150 * 1024 * 1024;
+const MAX_FILE_UPLOAD_ERROR_MESSAGE = "Upload Gagal: Max Ukuran File 150MB";
 
 export const uploadFile = async (
   fileOrFormData: File | FormData,
@@ -19,7 +20,7 @@ export const uploadFile = async (
     !(fileOrFormData instanceof FormData) &&
     fileOrFormData.size > MAX_FILE_UPLOAD_SIZE_BYTES
   ) {
-    throw new Error("Ukuran file melebihi batas 150 MB.");
+    throw new Error(MAX_FILE_UPLOAD_ERROR_MESSAGE);
   }
 
   const formData =
@@ -33,10 +34,20 @@ export const uploadFile = async (
     if (options?.type) formData.append("type", options.type);
   }
 
-  const { data } = await api.post("/file", formData, {
-    onUploadProgress: options?.onUploadProgress,
-  });
-  return data;
+  try {
+    const { data } = await api.post("/file", formData, {
+      onUploadProgress: options?.onUploadProgress,
+    });
+    return data;
+  } catch (error) {
+    const status = (
+      error as { response?: { status?: number } } | null
+    )?.response?.status;
+    if (status === 413) {
+      throw new Error(MAX_FILE_UPLOAD_ERROR_MESSAGE);
+    }
+    throw error;
+  }
 };
 
 export const renameFile = async (
