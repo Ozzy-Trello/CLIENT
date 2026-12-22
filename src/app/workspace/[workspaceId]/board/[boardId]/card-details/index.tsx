@@ -822,7 +822,8 @@ const CardDetails: React.FC = (props) => {
       let completedBytes = 0;
       setIsUploadingDrop(true);
       try {
-        for (const [index, file] of filesToUpload.entries()) {
+        for (let index = 0; index < filesToUpload.length; index += 1) {
+          const file = filesToUpload[index];
           const fileStartedAt = Date.now();
           const res = await uploadFile(file, {
             cardId: selectedCard.id,

@@ -237,7 +237,8 @@ const Attachments: React.FC<AttachmentsProps> = ({ card, setCard, currentUser })
       duration: 0,
     });
     try {
-      for (const [index, file] of filesToUpload.entries()) {
+      for (let index = 0; index < filesToUpload.length; index += 1) {
+        const file = filesToUpload[index];
         const fileStartedAt = Date.now();
         const res = await uploadFile(file, {
           cardId: card.id,
