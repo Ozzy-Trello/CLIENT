@@ -3,6 +3,8 @@ import { ApiResponse } from "../types/type";
 import { FileUpload } from "@myTypes/file-upload";
 import type { AxiosProgressEvent } from "axios";
 
+export const MAX_FILE_UPLOAD_SIZE_BYTES = 150 * 1024 * 1024;
+
 export const uploadFile = async (
   fileOrFormData: File | FormData,
   options?: {
@@ -13,6 +15,13 @@ export const uploadFile = async (
     onUploadProgress?: (event: AxiosProgressEvent) => void;
   },
 ): Promise<ApiResponse<FileUpload>> => {
+  if (
+    !(fileOrFormData instanceof FormData) &&
+    fileOrFormData.size > MAX_FILE_UPLOAD_SIZE_BYTES
+  ) {
+    throw new Error("Ukuran file melebihi batas 150 MB.");
+  }
+
   const formData =
     fileOrFormData instanceof FormData ? fileOrFormData : new FormData();
 
