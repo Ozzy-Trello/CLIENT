@@ -174,7 +174,8 @@ const BoardTopbar: React.FC<BoardTopbarProps> = (props) => {
   const [customOrderModalOpen, setCustomOrderModalOpen] = useState(false);
   const [customOrderUrl, setCustomOrderUrl] = useState("");
   const [customOrderExpiresAt, setCustomOrderExpiresAt] = useState("");
-  const [isCreatingCustomOrderLink, setIsCreatingCustomOrderLink] = useState(false);
+  const [isCreatingCustomOrderLink, setIsCreatingCustomOrderLink] =
+    useState(false);
   const customOrderMessage = customOrderUrl
     ? buildCustomOrderMessage(customOrderUrl)
     : "";
@@ -238,7 +239,8 @@ const BoardTopbar: React.FC<BoardTopbarProps> = (props) => {
   const roleInList = (allowed: string[]) =>
     allowed.some((role) => role.toLowerCase() === userRole);
   const canGenerateCustomOrderLink =
-    isExactRequestDesainBoard && roleInList(["Deal Maker", "SPV Deal Maker", "Super Admin"]);
+    isExactRequestDesainBoard &&
+    roleInList(["Deal Maker", "SPV Deal Maker", "Super Admin"]);
 
   const handleCreateCustomOrderLink = async () => {
     if (!normalizedBoardId) return;
@@ -250,7 +252,9 @@ const BoardTopbar: React.FC<BoardTopbarProps> = (props) => {
       setCustomOrderExpiresAt(invitation.expiresAt);
       setCustomOrderModalOpen(true);
     } catch (error: any) {
-      message.error(error?.response?.data?.message || "Gagal membuat link form custom");
+      message.error(
+        error?.response?.data?.message || "Gagal membuat link form custom",
+      );
     } finally {
       setIsCreatingCustomOrderLink(false);
     }
@@ -269,46 +273,51 @@ const BoardTopbar: React.FC<BoardTopbarProps> = (props) => {
   console.log("[TOPBAR LOGS] Current User Role:", userRole);
 
   const canShowDelivery =
-    isSuperAdmin ||
-    (isDateline &&
-      roleInList([
-        "Kurir",
-        "Kepala Produksi",
-        "Admin Produksi",
-        "Warehouse Bahan",
-        "Kepala Gudang",
-      ]));
+    !isRequestDesainBoard &&
+    (isSuperAdmin ||
+      (isDateline &&
+        roleInList([
+          "Kurir",
+          "Kepala Produksi",
+          "Admin Produksi",
+          "Warehouse Bahan",
+          "Kepala Gudang",
+        ])));
   const canShowCetakQR =
-    isSuperAdmin ||
-    (isDateline &&
-      roleInList([
-        "SPV Finishing",
-        "Kepala Produksi",
-        "Warehouse Produk",
-        "Warehouse Bahan",
-        "Kepala Gudang",
-      ]));
+    !isRequestDesainBoard &&
+    (isSuperAdmin ||
+      (isDateline &&
+        roleInList([
+          "SPV Finishing",
+          "Kepala Produksi",
+          "Warehouse Produk",
+          "Warehouse Bahan",
+          "Kepala Gudang",
+        ])));
   const canShowPacking =
-    isSuperAdmin ||
-    (isDateline && roleInList(["SPV Finishing", "Kepala Produksi"]));
+    !isRequestDesainBoard &&
+    (isSuperAdmin ||
+      (isDateline && roleInList(["SPV Finishing", "Kepala Produksi"])));
   // Menu barcode packing dibuka untuk peran operasional Dateline.
   // Backend tetap menolak card di luar list yang sesuai.
   const canShowQrPacking =
-    isSuperAdmin ||
-    (isDateline &&
-      roleInList([
-        "Kurir",
-        "SPV Finishing",
-        "Kepala Produksi",
-        "Admin Produksi",
-        "Warehouse Bahan",
-        "Warehouse Produk",
-        "Kepala Gudang",
-      ]));
+    !isRequestDesainBoard &&
+    (isSuperAdmin ||
+      (isDateline &&
+        roleInList([
+          "Kurir",
+          "SPV Finishing",
+          "Kepala Produksi",
+          "Admin Produksi",
+          "Warehouse Bahan",
+          "Warehouse Produk",
+          "Kepala Gudang",
+        ])));
 
   // Terima PO hanya tampil di board Delivery (penerimaan di outlet).
   const isDeliveryBoard = boardName === "delivery";
-  const canShowTerimaPO = isSuperAdmin || isDeliveryBoard;
+  const canShowTerimaPO =
+    !isRequestDesainBoard && (isSuperAdmin || isDeliveryBoard);
 
   // Determine if current board is favorited
   const isFavorited =
@@ -366,7 +375,9 @@ const BoardTopbar: React.FC<BoardTopbarProps> = (props) => {
         }
 
         // Check if it's a full card URL with cardId param
-        const cardIdParam = sanitizeQueryParamId(url.searchParams.get("cardId"));
+        const cardIdParam = sanitizeQueryParamId(
+          url.searchParams.get("cardId"),
+        );
         if (cardIdParam) {
           return cardIdParam;
         }
@@ -792,7 +803,6 @@ const BoardTopbar: React.FC<BoardTopbarProps> = (props) => {
     });
   }
 
-
   if (canGenerateCustomOrderLink) {
     mobileMenuItems.push({
       key: "custom-order-link",
@@ -957,7 +967,9 @@ const BoardTopbar: React.FC<BoardTopbarProps> = (props) => {
           <Segmented
             size="small"
             value={boardView}
-            onChange={(value) => onBoardViewChange(value as "kanban" | "calendar")}
+            onChange={(value) =>
+              onBoardViewChange(value as "kanban" | "calendar")
+            }
             options={[
               { value: "kanban", label: "List" },
               { value: "calendar", label: "Calendar" },
@@ -1289,7 +1301,11 @@ const BoardTopbar: React.FC<BoardTopbarProps> = (props) => {
       >
         <Space direction="vertical" size="middle" style={{ width: "100%" }}>
           <Typography.Text>
-            Link ini hanya dapat digunakan satu kali dan berlaku sampai {customOrderExpiresAt ? new Date(customOrderExpiresAt).toLocaleString("id-ID") : "7 hari"}.
+            Link ini hanya dapat digunakan satu kali dan berlaku sampai{" "}
+            {customOrderExpiresAt
+              ? new Date(customOrderExpiresAt).toLocaleString("id-ID")
+              : "7 hari"}
+            .
           </Typography.Text>
           <Input.TextArea
             value={customOrderMessage}
