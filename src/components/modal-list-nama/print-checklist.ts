@@ -22,7 +22,7 @@ export const compareUkuran = (a: string, b: string) => {
 type ChecklistItem = Pick<ListNama, "nama" | "ukuran" | "jenisLengan" | "catatan">;
 
 /**
- * HTML checklist A4: rekap (jenis lengan x ukuran) + list nama per grup.
+ * HTML checklist A4: list nama per grup (jenis lengan -> ukuran).
  * autoPrint=false dipakai script preview supaya dialog print tidak langsung muncul.
  */
 export const buildChecklistHtml = (
@@ -48,24 +48,6 @@ export const buildChecklistHtml = (
   const lenganKeys = Array.from(groups.keys()).sort((a, b) =>
     a === UMUM ? 1 : b === UMUM ? -1 : a.localeCompare(b)
   );
-  const allSizes = Array.from(new Set(listNama.map(ukuranOf))).sort(compareUkuran);
-
-  // Rekap: baris = jenis lengan, kolom = ukuran
-  const rekapHead = allSizes.map((s) => `<th>${escapeHtml(s)}</th>`).join("");
-  const rekapBody = lenganKeys
-    .map((lengan) => {
-      const bySize = groups.get(lengan)!;
-      const total = Array.from(bySize.values()).reduce((acc, list) => acc + list.length, 0);
-      const cells = allSizes
-        .map((s) => `<td>${bySize.get(s)?.length ?? "-"}</td>`)
-        .join("");
-      return `<tr><td class="rekap-lengan">${escapeHtml(lengan)}</td>${cells}<td class="rekap-total">${total}</td></tr>`;
-    })
-    .join("");
-  const sizeTotals = allSizes
-    .map((s) => `<td>${listNama.filter((i) => ukuranOf(i) === s).length}</td>`)
-    .join("");
-
   // Daftar checklist per grup
   const listBody = lenganKeys
     .map((lengan) => {
@@ -112,67 +94,62 @@ export const buildChecklistHtml = (
         <style>
           @page {
             size: A4 portrait;
-            margin: 10mm 10mm 12mm;
+            margin: 8mm 8mm 10mm;
             @bottom-right {
               content: "Hal " counter(page) " / " counter(pages);
-              font: 8pt Arial, sans-serif;
+              font: 7pt Arial, sans-serif;
             }
           }
           * { box-sizing: border-box; }
           body {
             margin: 0;
             font-family: Arial, sans-serif;
-            font-size: 10pt;
+            font-size: 8pt;
             color: #000;
           }
           .header {
-            border-bottom: 2px solid #000;
-            padding-bottom: 3mm;
-            margin-bottom: 3mm;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 1.5px solid #000;
+            padding-bottom: 1.5mm;
+            margin-bottom: 2mm;
           }
           .title {
-            font-size: 14pt;
+            font-size: 11pt;
             font-weight: 900;
             text-transform: uppercase;
           }
+          .total { font-size: 8pt; font-weight: 700; white-space: nowrap; }
           table { width: 100%; border-collapse: collapse; }
-          .rekap { margin-bottom: 4mm; font-size: 9pt; }
-          .rekap th, .rekap td {
-            border: 1px solid #000;
-            padding: 1mm 1.5mm;
-            text-align: center;
-          }
-          .rekap th { background: #e6e6e6; }
-          .rekap .rekap-lengan { text-align: left; font-weight: 700; }
-          .rekap .rekap-total, .rekap tfoot td { font-weight: 900; }
           .list thead th {
             border: 1px solid #000;
             background: #e6e6e6;
-            padding: 1.2mm 1.5mm;
-            font-size: 9pt;
+            padding: 0.8mm 1.2mm;
+            font-size: 7.5pt;
             text-align: left;
           }
           .list thead { display: table-header-group; }
           .list tr { break-inside: avoid; page-break-inside: avoid; }
-          .list td { border: 1px solid #000; padding: 0 1.5mm; height: 7.5mm; }
+          .list td { border: 1px solid #000; padding: 0 1.2mm; height: 5.2mm; }
           .group td {
             background: #d0d0d0;
             font-weight: 900;
             text-transform: uppercase;
-            height: 7mm;
+            height: 5mm;
             break-after: avoid;
             page-break-after: avoid;
           }
           .group-count { font-weight: 700; }
-          .col-check { width: 10mm; text-align: center; }
-          .col-no { width: 10mm; text-align: center; }
+          .col-check { width: 7mm; text-align: center; }
+          .col-no { width: 8mm; text-align: center; }
           .col-nama { font-weight: 700; }
-          .col-catatan { width: 55mm; font-size: 9pt; }
+          .col-catatan { width: 55mm; font-size: 7.5pt; }
           .box {
             display: inline-block;
-            width: 4.5mm;
-            height: 4.5mm;
-            border: 1.5px solid #000;
+            width: 3.2mm;
+            height: 3.2mm;
+            border: 1.2px solid #000;
             vertical-align: middle;
           }
           * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -181,13 +158,8 @@ export const buildChecklistHtml = (
       <body>
         <div class="header">
           <div class="title">${escapeHtml(cardName)}</div>
+          <div class="total">Total: ${listNama.length} pcs</div>
         </div>
-
-        <table class="rekap">
-          <thead><tr><th>Lengan</th>${rekapHead}<th>Total</th></tr></thead>
-          <tbody>${rekapBody}</tbody>
-          <tfoot><tr><td class="rekap-lengan">TOTAL</td>${sizeTotals}<td>${listNama.length}</td></tr></tfoot>
-        </table>
 
         <table class="list">
           <thead>
