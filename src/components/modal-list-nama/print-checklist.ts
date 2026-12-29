@@ -34,7 +34,7 @@ export const buildChecklistHtml = (
   const lenganOf = (item: ChecklistItem) => (item.jenisLengan ?? "").trim().toUpperCase() || UMUM;
   const ukuranOf = (item: ChecklistItem) => item.ukuran.trim().toUpperCase();
 
-  // Kelompokkan: jenis lengan -> ukuran -> daftar nama (urutan input dipertahankan)
+  // Kelompokkan: jenis lengan -> ukuran -> daftar nama (nama diurutkan A-Z per ukuran)
   const groups = new Map<string, Map<string, ChecklistItem[]>>();
   listNama.forEach((item) => {
     const lengan = lenganOf(item);
@@ -55,7 +55,16 @@ export const buildChecklistHtml = (
       return Array.from(bySize.keys())
         .sort(compareUkuran)
         .map((ukuran) => {
-          const items = bySize.get(ukuran)!;
+          // Urutkan nama A-Z (case-insensitive, angka natural: "Budi 2" < "Budi 10")
+          const items = bySize
+            .get(ukuran)!
+            .slice()
+            .sort((a, b) =>
+              (a.nama ?? "").trim().localeCompare((b.nama ?? "").trim(), "id", {
+                sensitivity: "base",
+                numeric: true,
+              })
+            );
           const header = `
             <tr class="group">
               <td colspan="4">${escapeHtml(lengan)} &mdash; ${escapeHtml(ukuran)} <span class="group-count">(${items.length})</span></td>
