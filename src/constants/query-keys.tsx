@@ -53,4 +53,13 @@ export const queryKeys = {
     privateNote: (workspaceId: string, id: string) =>
       [...queryKeys.notulensi.detail(workspaceId, id), 'private-note'] as const,
   },
+
+  email: {
+    accounts: ['email', 'accounts'] as const,
+    mailboxes: ['email', 'mailboxes'] as const,
+    lists: ['email', 'list'] as const,
+    list: (filters: unknown) => [...queryKeys.email.lists, filters] as const,
+    message: (id: number) => ['email', 'message', id] as const,
+    outbox: (id: number) => ['email', 'outbox', id] as const,
+  },
 } as const;

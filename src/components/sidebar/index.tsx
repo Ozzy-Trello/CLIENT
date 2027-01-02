@@ -36,6 +36,7 @@ import {
   MonitorSmartphone,
   ClipboardList,
   Truck,
+  Mail,
 } from "lucide-react";
 import { Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import dynamic from "next/dynamic";
@@ -263,6 +264,15 @@ const Sidebar = () => {
           </Link>
         ),
         icon: <Truck size={16} />,
+      },
+      {
+        key: `/workspace/${resolvedWorkspaceId}/email`,
+        label: (
+          <Link className="block w-full" href={`/workspace/${resolvedWorkspaceId}/email`}>
+            Email
+          </Link>
+        ),
+        icon: <Mail size={16} />,
       },
     ];
 
@@ -571,6 +581,7 @@ const Sidebar = () => {
       "automation-dashboard",
       "sessions",
       "daily-activity",
+      "email",
     ];
 
     const matched = staticPaths.find((segment) =>
