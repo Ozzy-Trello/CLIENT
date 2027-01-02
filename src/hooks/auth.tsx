@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { login, register, resendOtp, verifyOtp } from "@api/auth";
+import { login, resendOtp, verifyOtp } from "@api/auth";
 import TokenStorage from "@utils/token-storage";
 import { LoginRequest } from "@dto/auth";
 
@@ -52,15 +52,5 @@ export function useVerifyOtp() {
 export function useResendOtp() {
   return useMutation({
     mutationFn: ({ otpId }: { otpId: string }) => resendOtp({ otp_id: otpId }),
-  });
-}
-
-export function useRegister() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: register,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["register"] });
-    },
   });
 }

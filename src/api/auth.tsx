@@ -34,8 +34,3 @@ export const refresh = async (params: any): Promise<ApiResponse<LoginTokens>> =>
   const { data } = await api.post("/auth/refresh-token", params);
   return data;
 };
-
-export const register = async (params: any): Promise<ApiResponse> => {
-  const { data } = await api.post("/auth/register", params);
-  return data;
-};

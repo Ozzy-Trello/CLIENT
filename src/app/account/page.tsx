@@ -10,7 +10,7 @@ import {
   ArrowLeftOutlined,
 } from "@ant-design/icons";
 import "./style.css";
-import { useUpdateAccount } from "@hooks/account";
+import { usePermissions, useUpdateAccount } from "@hooks/account";
 import { Account as AccountDto } from "@dto/account";
 import { selectUser } from "@store/app_slice";
 import { useSelector } from "react-redux";
@@ -24,6 +24,7 @@ const Account: React.FC = () => {
   const updateAccount = useUpdateAccount();
   const currentUser = useSelector(selectUser);
   const router = useRouter();
+  const canEditEmail = usePermissions().isSuperAdmin();
 
   // Avatar functionality removed as per requirements
 
@@ -34,7 +35,7 @@ const Account: React.FC = () => {
   const applyAboutChanges = async (values: AccountDto) => {
     try {
       setIsLoading(true);
-      await updateAccount.mutateAsync(values);
+      await updateAccount.mutateAsync(canEditEmail ? values : { ...values, email: undefined });
     } catch (error) {
       // Error handling is now done in the mutation hook
     } finally {
@@ -153,9 +154,10 @@ const Account: React.FC = () => {
                       label="Email Address"
                       name="email"
                       initialValue={currentUser?.email}
+                      extra={editAbout && !canEditEmail ? "Only a Super Admin can change your email." : undefined}
                       className="form-item-modern"
                     >
-                      {editAbout ? (
+                      {editAbout && canEditEmail ? (
                         <Input
                           type="email"
                           placeholder="Enter your email address"
