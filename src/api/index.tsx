@@ -5,10 +5,14 @@ import snakecaseKeys from "snakecase-keys";
 
 const API_BASE_URL = `${process.env.NEXT_PUBLIC_BE_BASE_URL}/v1`;
 
+const DEFAULT_TIMEOUT_MS = 30_000;
+// The timeout covers sending the file too: 150 MB on a slow line takes minutes.
+const UPLOAD_TIMEOUT_MS = 10 * 60_000;
+
 // Create axios instance with interceptors to handle case conversion
 export const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  timeout: DEFAULT_TIMEOUT_MS,
 });
 
 // Request interceptor to convert camelCase to snake_case
@@ -19,6 +23,10 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
   
+  if (config.data instanceof FormData && config.timeout === DEFAULT_TIMEOUT_MS) {
+    config.timeout = UPLOAD_TIMEOUT_MS;
+  }
+
   // Skip snakecase conversion for FormData
   if (config.data && !(config.data instanceof FormData)) {
     // Only apply to plain objects, not FormData, arrays, etc.
