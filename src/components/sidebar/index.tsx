@@ -62,6 +62,7 @@ import { Board } from "@myTypes/board";
 import { usePermissions, useCurrentAccount } from "@hooks/account";
 import { useUserBoardOrder } from "@hooks/user-board-order";
 import { useNotulensiList } from "@hooks/notulensi";
+import EmailUnreadBadge from "@components/email/email-unread-badge";
 import { useQuery } from "@tanstack/react-query";
 import { getDailyActivityAccessStatus } from "@api/daily-activity";
 
@@ -268,8 +269,12 @@ const Sidebar = () => {
       {
         key: `/workspace/${resolvedWorkspaceId}/email`,
         label: (
-          <Link className="block w-full" href={`/workspace/${resolvedWorkspaceId}/email`}>
-            Email
+          <Link
+            className="flex w-full items-center justify-between gap-2"
+            href={`/workspace/${resolvedWorkspaceId}/email`}
+          >
+            <span>Email</span>
+            <EmailUnreadBadge />
           </Link>
         ),
         icon: <Mail size={16} />,

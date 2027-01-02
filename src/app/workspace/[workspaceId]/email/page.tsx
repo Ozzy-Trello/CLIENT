@@ -9,21 +9,19 @@ import EmailList from "@components/email/email-list";
 import EmailMessage from "@components/email/email-message";
 import EmailNoAccess from "@components/email/email-no-access";
 import { useCurrentAccount } from "@hooks/account";
-import { useEmailAccounts, useEmails, useFlagEmail, useRefreshEmails } from "@hooks/email";
+import { INBOX, useEmailAccounts, useEmails, useFlagEmail, useRefreshEmails } from "@hooks/email";
 import { EmailDraft, EmailListFilters, EmailRow } from "@myTypes/email";
 import { Alert, Button, Select, Skeleton, Typography, message } from "antd";
 import { PenLine, RefreshCcw } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-const FIRST_VIEW: EmailListFilters = { account: "all", folder: "inbox", page: 1 };
-
 export default function EmailPage() {
   const router = useRouter();
   const pathname = usePathname();
   // The open message lives in the URL, so the browser's back button returns to the list.
   const messageId = Number(useSearchParams().get("message")) || null;
-  const [filters, setFilters] = useState(FIRST_VIEW);
+  const [filters, setFilters] = useState(INBOX);
   const [composer, setComposer] = useState<ComposerStart | null>(null);
   const [replyDraft, setReplyDraft] = useState<EmailDraft>();
 
